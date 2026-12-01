@@ -1,7 +1,7 @@
 from PIL import Image
 
 # Encrypt image
-def encrypt_image(path, key):
+def encrypt_image(path, key, output_path="encrypted.png"):
     img = Image.open(path)
     pixels = img.load()
 
@@ -21,12 +21,12 @@ def encrypt_image(path, key):
                 b = (b + key) % 256
                 pixels[i, j] = (r, g, b, a)
 
-    img.save("encrypted.png")
-    print("Encrypted image saved as encrypted.png - main.py:25")
+    img.save(output_path)
+    print(f"Encrypted image saved as {output_path} - main.py:25")
 
 
 # Decrypt image
-def decrypt_image(path, key):
+def decrypt_image(path, key, output_path="decrypted.png"):
     img = Image.open(path)
     pixels = img.load()
 
@@ -46,21 +46,21 @@ def decrypt_image(path, key):
                 b = (b - key) % 256
                 pixels[i, j] = (r, g, b, a)
 
-    img.save("decrypted.png")
-    print("Decrypted image saved as decrypted.png - main.py:50")
+    img.save(output_path)
+    print(f"Decrypted image saved as {output_path} - main.py:50")
 
 
-# Main
-print("1. Encrypt - main.py:54")
-print("2. Decrypt - main.py:55")
+if __name__ == "__main__":
+    print("1. Encrypt - main.py:54")
+    print("2. Decrypt - main.py:55")
 
-choice = int(input("Enter choice: "))
-path = input("Enter image path: ")
-key = int(input("Enter key (number): "))
+    choice = int(input("Enter choice: "))
+    path = input("Enter image path: ")
+    key = int(input("Enter key (number): "))
 
-if choice == 1:
-    encrypt_image(path, key)
-elif choice == 2:
-    decrypt_image(path, key)
-else:
-    print("Invalid choice - main.py:66")
+    if choice == 1:
+        encrypt_image(path, key)
+    elif choice == 2:
+        decrypt_image(path, key)
+    else:
+        print("Invalid choice - main.py:66")
