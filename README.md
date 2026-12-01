@@ -87,6 +87,16 @@ SCT_CS/
 
 ---
 
+## 🧪 Automated Tests
+
+Run the unit tests covering Caesar Cipher, Pixel Manipulation, and Password Complexity Checker:
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+---
+
 ## 👤 Author & Credentials
 
 - **Intern:** Jeeviraj V
