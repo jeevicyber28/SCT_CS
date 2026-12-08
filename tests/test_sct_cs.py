@@ -25,6 +25,13 @@ class TestCaesarCipher(unittest.TestCase):
     def test_wrap_around(self):
         self.assertEqual(caesar_encrypt("XYZxyz", 3), "ABCabc")
 
+    def test_unicode_preserved_and_type_validation(self):
+        self.assertEqual(caesar_encrypt("Résumé-42", 5), "Wéxzré-42")
+        with self.assertRaises(TypeError):
+            caesar_encrypt("hello", False)
+        with self.assertRaises(TypeError):
+            caesar_encrypt(None, 3)
+
 
 class TestPixelManipulation(unittest.TestCase):
     def test_rgb_and_rgba_roundtrip(self):
@@ -40,8 +47,25 @@ class TestPixelManipulation(unittest.TestCase):
             encrypt_image(src, 42, output_path=enc)
             decrypt_image(enc, 42, output_path=dec)
 
-            restored = Image.open(dec)
-            self.assertEqual(list(restored.getdata()), list(orig.getdata()))
+            with Image.open(dec) as restored:
+                self.assertEqual(list(restored.getdata()), list(orig.getdata()))
+
+    def test_grayscale_roundtrip_and_invalid_key(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "gray.png")
+            enc = os.path.join(tmp, "gray_enc.png")
+            dec = os.path.join(tmp, "gray_dec.png")
+
+            orig = Image.new("L", (3, 3), 230)
+            orig.save(src)
+            encrypt_image(src, 50, output_path=enc)
+            decrypt_image(enc, 50, output_path=dec)
+
+            with Image.open(dec) as restored:
+                self.assertEqual(list(restored.getdata()), list(orig.getdata()))
+
+            with self.assertRaises(TypeError):
+                encrypt_image(src, True, output_path=enc)
 
 
 class TestPasswordChecker(unittest.TestCase):
@@ -56,6 +80,18 @@ class TestPasswordChecker(unittest.TestCase):
         strong_label, strong_fb = check_password_strength("Str0ng!Pass")
         self.assertEqual(strong_label, "Strong password!")
         self.assertEqual(strong_fb, [])
+
+    def test_whitespace_and_type_checks(self):
+        label, fb = check_password_strength("Abcd1234 ")
+        self.assertEqual(label, "Moderate password.")
+        self.assertTrue(any("special character" in msg for msg in fb))
+
+        blank_label, blank_fb = check_password_strength("        ")
+        self.assertEqual(blank_label, "Weak password.")
+        self.assertTrue(any("empty" in msg for msg in blank_fb))
+
+        with self.assertRaises(TypeError):
+            check_password_strength(12345)
 
 
 if __name__ == "__main__":
