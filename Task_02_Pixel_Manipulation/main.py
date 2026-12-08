@@ -1,66 +1,61 @@
 from PIL import Image
 
-# Encrypt image
+
+def _transform_image(path: str, delta: int, output_path: str) -> str:
+    """Shift RGB/RGBA or grayscale pixel channels modulo 256 and write output_path."""
+    if isinstance(delta, bool) or not isinstance(delta, int):
+        raise TypeError("key must be an integer.")
+
+    with Image.open(path) as img:
+        if img.mode not in ("RGB", "RGBA", "L"):
+            raise ValueError(f"Unsupported image mode '{img.mode}'. Expected RGB, RGBA, or L.")
+
+        transformed = img.copy()
+        pixels = transformed.load()
+        width, height = transformed.size
+
+        for i in range(width):
+            for j in range(height):
+                pixel = pixels[i, j]
+                if isinstance(pixel, int):
+                    pixels[i, j] = (pixel + delta) % 256
+                elif len(pixel) == 3:
+                    r, g, b = pixel
+                    pixels[i, j] = ((r + delta) % 256, (g + delta) % 256, (b + delta) % 256)
+                else:
+                    r, g, b, a = pixel
+                    pixels[i, j] = ((r + delta) % 256, (g + delta) % 256, (b + delta) % 256, a)
+
+        transformed.save(output_path)
+    return output_path
+
+
 def encrypt_image(path, key, output_path="encrypted.png"):
-    img = Image.open(path)
-    pixels = img.load()
-
-    for i in range(img.size[0]):
-        for j in range(img.size[1]):
-            pixel = pixels[i, j]
-            if len(pixel) == 3:
-                r, g, b = pixel
-                r = (r + key) % 256
-                g = (g + key) % 256
-                b = (b + key) % 256
-                pixels[i, j] = (r, g, b)
-            elif len(pixel) == 4:
-                r, g, b, a = pixel
-                r = (r + key) % 256
-                g = (g + key) % 256
-                b = (b + key) % 256
-                pixels[i, j] = (r, g, b, a)
-
-    img.save(output_path)
-    print(f"Encrypted image saved as {output_path} - main.py:25")
+    """Encrypt an image by adding key modulo 256 to color/intensity channels."""
+    _transform_image(path, key, output_path)
+    print(f"Encrypted image saved as {output_path}")
 
 
-# Decrypt image
 def decrypt_image(path, key, output_path="decrypted.png"):
-    img = Image.open(path)
-    pixels = img.load()
-
-    for i in range(img.size[0]):
-        for j in range(img.size[1]):
-            pixel = pixels[i, j]
-            if len(pixel) == 3:
-                r, g, b = pixel
-                r = (r - key) % 256
-                g = (g - key) % 256
-                b = (b - key) % 256
-                pixels[i, j] = (r, g, b)
-            elif len(pixel) == 4:
-                r, g, b, a = pixel
-                r = (r - key) % 256
-                g = (g - key) % 256
-                b = (b - key) % 256
-                pixels[i, j] = (r, g, b, a)
-
-    img.save(output_path)
-    print(f"Decrypted image saved as {output_path} - main.py:50")
+    """Decrypt an image by subtracting key modulo 256 from color/intensity channels."""
+    _transform_image(path, -key, output_path)
+    print(f"Decrypted image saved as {output_path}")
 
 
 if __name__ == "__main__":
-    print("1. Encrypt - main.py:54")
-    print("2. Decrypt - main.py:55")
+    print("1. Encrypt")
+    print("2. Decrypt")
 
-    choice = int(input("Enter choice: "))
-    path = input("Enter image path: ")
-    key = int(input("Enter key (number): "))
-
-    if choice == 1:
-        encrypt_image(path, key)
-    elif choice == 2:
-        decrypt_image(path, key)
+    try:
+        choice = int(input("Enter choice: ").strip())
+        path = input("Enter image path: ").strip()
+        key = int(input("Enter key (number): ").strip())
+    except ValueError:
+        print("Invalid numeric input.")
     else:
-        print("Invalid choice - main.py:66")
+        if choice == 1:
+            encrypt_image(path, key)
+        elif choice == 2:
+            decrypt_image(path, key)
+        else:
+            print("Invalid choice")

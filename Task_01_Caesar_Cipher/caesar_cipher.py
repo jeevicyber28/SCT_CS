@@ -1,26 +1,40 @@
-def caesar_encrypt(text, shift):
-    result = ""
-    for char in text:
-        if char.isalpha():
-            start = ord('A') if char.isupper() else ord('a')
-            result += chr((ord(char) - start + shift) % 26 + start)
-        else:
-            result += char
-    return result
+def caesar_encrypt(text: str, shift: int) -> str:
+    """Encrypt ASCII alphabetic characters using a Caesar shift, preserving other characters."""
+    if not isinstance(text, str):
+        raise TypeError("text must be a string.")
+    if isinstance(shift, bool) or not isinstance(shift, int):
+        raise TypeError("shift must be an integer.")
 
-def caesar_decrypt(text, shift):
+    result = []
+    for char in text:
+        if "A" <= char <= "Z":
+            result.append(chr((ord(char) - ord("A") + shift) % 26 + ord("A")))
+        elif "a" <= char <= "z":
+            result.append(chr((ord(char) - ord("a") + shift) % 26 + ord("a")))
+        else:
+            result.append(char)
+    return "".join(result)
+
+
+def caesar_decrypt(text: str, shift: int) -> str:
+    """Decrypt a Caesar-encrypted string using the inverse shift."""
+    if isinstance(shift, bool) or not isinstance(shift, int):
+        raise TypeError("shift must be an integer.")
     return caesar_encrypt(text, -shift)
+
 
 if __name__ == "__main__":
     print("Caesar Cipher Program")
-    choice = input("Type 'e' to encrypt or 'd' to decrypt: ").lower()
+    choice = input("Type 'e' to encrypt or 'd' to decrypt: ").strip().lower()
     message = input("Enter your message: ")
-    shift = int(input("Enter shift value: "))
-    if choice == 'e':
-        encrypted = caesar_encrypt(message, shift)
-        print(f"Encrypted message: {encrypted}")
-    elif choice == 'd':
-        decrypted = caesar_decrypt(message, shift)
-        print(f"Decrypted message: {decrypted}")
+    try:
+        shift = int(input("Enter shift value: ").strip())
+    except ValueError:
+        print("Invalid shift value. Please enter an integer.")
     else:
-        print("Invalid choice.")
+        if choice == "e":
+            print(f"Encrypted message: {caesar_encrypt(message, shift)}")
+        elif choice == "d":
+            print(f"Decrypted message: {caesar_decrypt(message, shift)}")
+        else:
+            print("Invalid choice.")
