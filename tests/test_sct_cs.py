@@ -3,16 +3,19 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Task_01_Caesar_Cipher"))
 sys.path.insert(0, str(ROOT / "Task_02_Pixel_Manipulation"))
 sys.path.insert(0, str(ROOT / "Task_03_Password_Complexity_Checker"))
+sys.path.insert(0, str(ROOT / "Task_04_Simple_Keylogger"))
 
 from caesar_cipher import caesar_encrypt, caesar_decrypt  # noqa: E402
 from main import encrypt_image, decrypt_image  # noqa: E402
 from password_checker import check_password_strength  # noqa: E402
+from keylogger import format_key_event  # noqa: E402
 
 
 class TestCaesarCipher(unittest.TestCase):
@@ -67,6 +70,10 @@ class TestPixelManipulation(unittest.TestCase):
             with self.assertRaises(TypeError):
                 encrypt_image(src, True, output_path=enc)
 
+            nested = os.path.join(tmp, "deep", "enc.png")
+            self.assertEqual(encrypt_image(src, 10, output_path=nested), nested)
+            self.assertTrue(os.path.exists(nested))
+
 
 class TestPasswordChecker(unittest.TestCase):
     def test_strength_tiers(self):
@@ -92,6 +99,14 @@ class TestPasswordChecker(unittest.TestCase):
 
         with self.assertRaises(TypeError):
             check_password_strength(12345)
+
+    def test_common_weak_password_and_keylogger_formatting(self):
+        rating, fb = check_password_strength("P@ssw0rd")
+        self.assertEqual(rating, "Weak password.")
+        self.assertTrue(any("commonly leaked" in msg for msg in fb))
+
+        self.assertIn("Key pressed: x", format_key_event(SimpleNamespace(char="x"), "2026-12-19 10:00:00"))
+        self.assertIn("Special key pressed:", format_key_event(SimpleNamespace(char=None), "2026-12-19 10:00:00"))
 
 
 if __name__ == "__main__":

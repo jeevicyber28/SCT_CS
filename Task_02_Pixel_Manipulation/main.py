@@ -1,3 +1,4 @@
+from pathlib import Path
 from PIL import Image
 
 
@@ -26,20 +27,23 @@ def _transform_image(path: str, delta: int, output_path: str) -> str:
                     r, g, b, a = pixel
                     pixels[i, j] = ((r + delta) % 256, (g + delta) % 256, (b + delta) % 256, a)
 
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         transformed.save(output_path)
     return output_path
 
 
 def encrypt_image(path, key, output_path="encrypted.png"):
     """Encrypt an image by adding key modulo 256 to color/intensity channels."""
-    _transform_image(path, key, output_path)
-    print(f"Encrypted image saved as {output_path}")
+    saved = _transform_image(path, key, output_path)
+    print(f"Encrypted image saved as {saved}")
+    return saved
 
 
 def decrypt_image(path, key, output_path="decrypted.png"):
     """Decrypt an image by subtracting key modulo 256 from color/intensity channels."""
-    _transform_image(path, -key, output_path)
-    print(f"Decrypted image saved as {output_path}")
+    saved = _transform_image(path, -key, output_path)
+    print(f"Decrypted image saved as {saved}")
+    return saved
 
 
 if __name__ == "__main__":
