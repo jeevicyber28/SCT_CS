@@ -1,6 +1,11 @@
 # Password Complexity Checker
 import re
 
+COMMON_WEAK_PASSWORDS = frozenset({
+    "password", "password1", "password123", "p@ssword1", "p@ssw0rd",
+    "12345678", "123456789", "qwerty123", "admin123", "welcome1!",
+})
+
 
 def check_password_strength(password: str):
     """Evaluate password strength across length and character class criteria."""
@@ -12,6 +17,10 @@ def check_password_strength(password: str):
 
     if not password or password.strip() == "":
         feedback.append("Password cannot be empty or whitespace only.")
+        return "Weak password.", feedback
+
+    if password.strip().lower() in COMMON_WEAK_PASSWORDS:
+        feedback.append("Avoid commonly leaked or easily guessed passwords.")
         return "Weak password.", feedback
 
     # Check length
